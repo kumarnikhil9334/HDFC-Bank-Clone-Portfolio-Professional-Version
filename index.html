@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>HDFC Bank Clone</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    background: #e9eef5;
+  }
+
+  header {
+    background: #004c8f;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    font-size: 26px;
+    font-weight: bold;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+  }
+
+  /* Login card */
+  .container {
+    max-width: 400px;
+    margin: 50px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    transition: transform 0.3s ease;
+  }
+
+  .container:hover {
+    transform: scale(1.02);
+  }
+
+  h2 {
+    text-align: center;
+    color: #004c8f;
+    margin-bottom: 25px;
+  }
+
+  input {
+    width: 100%;
+    padding: 12px;
+    margin: 12px 0;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+  }
+
+  button {
+    width: 100%;
+    padding: 12px;
+    background: #004c8f;
+    color: white;
+    font-weight: bold;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background 0.3s ease;
+  }
+
+  button:hover {
+    background: #003366;
+  }
+
+  /* Dashboard */
+  .dashboard {
+    display: none;
+    max-width: 700px;
+    margin: 50px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  }
+
+  .balance-box {
+    background: #004c8f;
+    color: white;
+    padding: 20px;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 20px;
+  }
+
+  .actions {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .actions input {
+    flex: 1;
+  }
+
+  .transactions {
+    max-height: 200px;
+    overflow-y: auto;
+    border-top: 2px solid #eee;
+    padding-top: 15px;
+  }
+
+  .transactions ul {
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .transactions li {
+    background: #f0f4ff;
+    padding: 8px 12px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+
+  .logout {
+    background: crimson;
+  }
+
+  footer {
+    margin-top: 50px;
+    text-align: center;
+    color: gray;
+    padding: 15px;
+  }
+
+  @media(max-width: 500px) {
+    .actions {
+      flex-direction: column;
+    }
+  }
+
+</style>
+</head>
+<body>
+
+<header>HDFC Bank</header>
+
+<!-- Login Form -->
+<div class="container" id="loginBox">
+  <h2>Login</h2>
+  <input type="text" id="username" placeholder="Customer Name">
+  <input type="password" id="password" placeholder="Password">
+  <button onclick="login()">Login</button>
+</div>
+
+<!-- Dashboard -->
+<div class="dashboard" id="dashboard">
+  <h2>Welcome <span id="userDisplay"></span></h2>
+
+  <div class="balance-box">
+    Balance: ₹<span id="balance">10000</span>
+  </div>
+
+  <div class="actions">
+    <input type="number" id="amount" placeholder="Enter amount">
+    <button onclick="deposit()">Deposit</button>
+    <button onclick="withdraw()">Withdraw</button>
+  </div>
+
+  <div class="transactions">
+    <h3>Transaction History</h3>
+    <ul id="history"></ul>
+  </div>
+
+  <button class="logout" onclick="logout()">Logout</button>
+</div>
+
+<footer>© 2026 HDFC Bank Clone | Interactive Frontend Project</footer>
+
+<script>
+let balance = 10000;
+
+function login() {
+    let user = document.getElementById("username").value;
+    let pass = document.getElementById("password").value;
+
+    if(user && pass) {
+        document.getElementById("loginBox").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+        document.getElementById("userDisplay").innerText = user;
+    } else {
+        alert("Please enter valid login details");
+    }
+}
+
+// Animate balance change
+function updateBalance() {
+    const balSpan = document.getElementById("balance");
+    let current = parseInt(balSpan.innerText);
+    let steps = 20;
+    let diff = balance - current;
+    let i = 0;
+    if(diff === 0) return;
+    let interval = setInterval(()=>{
+        i++;
+        balSpan.innerText = Math.round(current + (diff * i/steps));
+        if(i>=steps) clearInterval(interval);
+    }, 30);
+}
+
+function addHistory(msg) {
+    let li = document.createElement("li");
+    li.innerText = msg;
+    document.getElementById("history").prepend(li);
+}
+
+function deposit() {
+    let amt = Number(document.getElementById("amount").value);
+    if(amt > 0) {
+        balance += amt;
+        updateBalance();
+        addHistory("Deposited ₹" + amt);
+    } else alert("Enter valid amount");
+    document.getElementById("amount").value = "";
+}
+
+function withdraw() {
+    let amt = Number(document.getElementById("amount").value);
+    if(amt > 0 && amt <= balance) {
+        balance -= amt;
+        updateBalance();
+        addHistory("Withdrawn ₹" + amt);
+    } else alert("Invalid amount / insufficient balance");
+    document.getElementById("amount").value = "";
+}
+
+function logout() {
+    location.reload();
+}
+</script>
+
+</body>
+</html>
